@@ -25,29 +25,50 @@ int main()
     for(int i=0;i<n;i++) {
         cin>>a[i];
     }
-    vi d;
+    vi dp(n, 1);
+    stack<int> st;
+    vi nge(n, -1);
+    vi pge(n, -1);
+    for(int i=0;i<n;i++) {
+        while(!st.empty() && a[st.top()]<=a[i]){
+            st.pop();
+        }
+        if(!st.empty()){
+            pge[i] = st.top(); 
+        }
+        st.push(i);
+    }
+    while(!st.empty())
+        st.pop();
+    for(int i=n-1;i>=0;i--) {
+        while(!st.empty() && a[st.top()]<=a[i]){
+            st.pop();
+        }
+        if(!st.empty()){
+            nge[i] = st.top(); 
+        }
+        st.push(i);
+    }
+    vector<pair<ll, ll>> ap;
+    for(int i=0;i<n;i++) {
+        ap.push_back({a[i], i});
+    }
+    sort(ap.begin(), ap.end());
+
     for(int i=0;i<n;i++){
-        auto it = lower_bound(d.begin(), d.end(), a[i]);
-        if(it == d.end()){
-            d.push_back(a[i]);
-        }else{
-            int pos = it- d.begin();
-            d[pos] = a[i];
+        ll pos = ap[i].second;
+        ll next = nge[pos];
+        ll prev = pge[pos];
+        if(next != -1){
+            dp[next] = max(dp[next], dp[pos] + 1);
+        }
+        if(prev != -1){
+            dp[prev] = max(dp[prev], dp[pos] + 1);
         }
     }
-    vi di;
-    for(int i=n-1;i>=0;i--){
-        auto it = lower_bound(di.begin(), di.end(), a[i]);
-        if(it == di.end()){
-            di.push_back(a[i]);
-        }else{
-            int pos = it- di.begin();
-            di[pos] = a[i];
-        }
+    ll ans = 0;
+    for(int i=0;i<n;i++){
+        ans = max(dp[i], ans);
     }
-    ll ans1 = d.size();
-    ll ans2= di.size();
-    ll ans = max(ans1, ans2);
-    // cout<<ans1<<" "<<ans2<<endl;
     cout<<ans<<endl;
 }
