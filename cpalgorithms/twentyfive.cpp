@@ -2,33 +2,59 @@
 using namespace std;
 
 using ll = long long;
-using vi = vector<long long>;
+const ll MOD = 1e9 + 7;
 
-ll mod = 1e9 + 7;
+int n, m;
+vector<vector<ll>> dp;
 
-long long power(long long base, long long exp, long long mod)
+void solve(int row, int mask, int nextMask, int col)
 {
-    long long res = 1;
-    base %= mod;
-    while (exp > 0)
+
+    if (row == n)
     {
-        if (exp % 2 == 1)
-            res = (__int128)res * base % mod;
-        base = (__int128)base * base % mod;
-        exp /= 2;
+        dp[col + 1][nextMask] =
+            (dp[col + 1][nextMask] + dp[col][mask]) % MOD;
+        return;
     }
-    return res;
+
+    if (mask & (1 << row))
+    {
+        solve(row + 1, mask, nextMask, col);
+    }
+
+    else
+    {
+        solve(row + 1, mask,
+              nextMask | (1 << row), col);
+
+        if (row + 1 < n && !(mask & (1 << (row + 1))))
+        {
+            solve(row + 2, mask, nextMask, col);
+        }
+    }
 }
 
 int main()
 {
-    ll n, m;
     cin >> n >> m;
-    vector<vi> dp(n);
-    ll total = (1<<n);
-    for(int i=1;i<=m;i++){
-        for(int j=0;j<total;j++){
-            
+
+    int total = 1 << n;
+
+    dp.assign(m + 1, vector<ll>(total, 0));
+
+    dp[0][0] = 1;
+
+    for (int col = 0; col < m; col++)
+    {
+        for (int mask = 0; mask < total; mask++)
+        {
+
+            if (dp[col][mask] == 0)
+                continue;
+
+            solve(0, mask, 0, col);
         }
     }
+
+    cout << dp[m][0] << '\n';
 }
